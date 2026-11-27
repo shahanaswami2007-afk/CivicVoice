@@ -1,27 +1,32 @@
-# CivicVoice – Public Infrastructure Monitoring and Reporting System
+# CivicVoice
 
-A simple React dashboard built for the assigned dashboard task.
-
-## Included
-- Responsive dashboard layout
-- Navbar and sidebar
-- Reusable TaskCard component
-- React state for simple page switching (SPA behaviour)
-- `useState` and `useEffect`
-- Tailwind CSS
-- shadcn/ui component setup with reusable Button and Card components
-- React JSX automatic escaping for normal text content
+A React dashboard for reporting public infrastructure issues.
 
 ## Run the project
-
-Open this folder in VS Code, then run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL shown in the terminal (usually http://localhost:5173).
+## Implemented concepts
 
-## Shadcn/ui
-This project follows the shadcn/ui copy-and-own-components approach. The configuration is in `components.json`, and the reusable components are in `src/components/ui/`.
+### Dashboard development
+- React components are separated into Navbar, Sidebar, TaskCard, Layout and page components.
+- Tailwind CSS is used for the responsive layout and styling.
+- Shadcn-style Button and Card UI components are used in the dashboard.
+- React Router keeps navigation inside the single-page application without full-page reloads.
+- JSX displays text values as text by default, so values rendered through JSX are automatically escaped rather than treated as HTML.
+- `useState` controls the mobile sidebar and form success message.
+- `useEffect` updates the browser tab title when the Dashboard page loads.
+
+### Form validation and navigation
+- React Hook Form handles the report form.
+- Zod validates the title, category, location and description before submission.
+- Validation errors are displayed beside the related fields and invalid data is not submitted.
+- A success message is shown after a valid submission.
+- React Router provides five pages: Dashboard, Report an Issue, Complaints, Map View and Settings.
+- NavLink highlights the active sidebar item.
+- The shared Layout keeps the Navbar and Sidebar consistent across pages.
+
+Note: The report form currently demonstrates client-side validation and submission only. It does not save reports to a backend or database.
