@@ -1,72 +1,59 @@
+import mongoose from 'mongoose'
 import Task from '../models/Task.js'
+import { cleanText } from '../utils/sanitize.js'
 
-// Create task
+const fields = ['title', 'category', 'location', 'description', 'status']
+function cleanTask(body) {
+  const data = {}
+  fields.forEach((field) => {
+    if (body[field] !== undefined) data[field] = cleanText(body[field])
+  })
+  return data
+}
+function validId(id) {
+  return mongoose.Types.ObjectId.isValid(id)
+}
+
 export const createTask = async (req, res, next) => {
   try {
-    const task = await Task.create(req.body)
+    const data = cleanTask(req.body)
+    const task = await Task.create(data)
     res.status(201).json(task)
-  } catch (error) {
-    next(error)
-  }
+  } catch (error) { next(error) }
 }
 
-// Get all tasks
 export const getTasks = async (req, res, next) => {
   try {
-    const tasks = await Task.find()
+    const tasks = await Task.find().sort({ createdAt: -1 })
     res.json(tasks)
-  } catch (error) {
-    next(error)
-  }
+  } catch (error) { next(error) }
 }
 
-// Get one task
 export const getTask = async (req, res, next) => {
   try {
+    if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid task ID' })
     const task = await Task.findById(req.params.id)
-
-    if (!task) {
-      res.status(404)
-      throw new Error('Task not found')
-    }
-
+    if (!task) return res.status(404).json({ message: 'Task not found' })
     res.json(task)
-  } catch (error) {
-    next(error)
-  }
+  } catch (error) { next(error) }
 }
 
-// Update task
 export const updateTask = async (req, res, next) => {
   try {
-    const task = await Task.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true
+    if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid task ID' })
+    const task = await Task.findByIdAndUpdate(req.params.id, cleanTask(req.body), {
+      new: true, runValidators: true
     })
-
-    if (!task) {
-      res.status(404)
-      throw new Error('Task not found')
-    }
-
+    if (!task) return res.status(404).json({ message: 'Task not found' })
     res.json(task)
-  } catch (error) {
-    next(error)
-  }
+  } catch (error) { next(error) }
 }
 
-// Delete task
 export const deleteTask = async (req, res, next) => {
   try {
+    if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid task ID' })
     const task = await Task.findByIdAndDelete(req.params.id)
-
-    if (!task) {
-      res.status(404)
-      throw new Error('Task not found')
-    }
-
+    if (!task) return res.status(404).json({ message: 'Task not found' })
     res.json({ message: 'Task deleted successfully' })
-  } catch (error) {
-    next(error)
-  }
+  } catch (error) { next(error) }
 }

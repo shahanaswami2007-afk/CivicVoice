@@ -1,26 +1,11 @@
 import mongoose from 'mongoose'
 
 const taskSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true
-  },
-  description: {
-    type: String,
-    default: ''
-  },
-  status: {
-    type: String,
-    default: 'Pending'
-  },
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
-  }
-}, {
-  timestamps: true
-})
+  title: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
+  category: { type: String, required: true, trim: true, maxlength: 50 },
+  location: { type: String, required: true, trim: true, maxlength: 100 },
+  description: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
+  status: { type: String, enum: ['Pending', 'In Progress', 'Resolved'], default: 'Pending' }
+}, { timestamps: true })
 
-const Task = mongoose.model('Task', taskSchema)
-
-export default Task
+export default mongoose.model('Task', taskSchema)
